@@ -48,14 +48,14 @@ export function warnReadOnlyToken(eventName: string): void {
   alreadyWarned = true;
 
   core.warning(
-    "Octopus could not post its review because the GITHUB_TOKEN is read-only. " +
+    "Mergwell could not post its review because the GITHUB_TOKEN is read-only. " +
       "GitHub restricts GITHUB_TOKEN to read-only on pull requests from forks when " +
       "using the `pull_request` event, so review comments cannot be created.\n\n" +
       "To enable reviews on fork pull requests, choose one of:\n" +
-      "  1. Switch the workflow trigger to `pull_request_target`. The Octopus action " +
+      "  1. Switch the workflow trigger to `pull_request_target`. The Mergwell action " +
       "only reads the PR diff via the API; it never checks out or runs PR code, so " +
       "this is safe as long as your workflow does not check out and build the fork's head.\n" +
-      "  2. Install the Octopus GitHub App, which posts reviews with its own " +
+      "  2. Install the Mergwell GitHub App, which posts reviews with its own " +
       "installation permissions and is unaffected by fork token restrictions.\n\n" +
       `See ${DOCS_URL} (current event: ${eventName}).`,
   );

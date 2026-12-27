@@ -2,7 +2,7 @@
   "name": "octopus-action",
   "version": "1.0.0",
   "private": true,
-  "description": "GitHub Action for Octopus AI code review",
+  "description": "GitHub Action for Mergwell AI code review",
   "main": "dist/index.js",
   "scripts": {
     "build": "ncc build src/index.ts -o dist --source-map --license licenses.txt",

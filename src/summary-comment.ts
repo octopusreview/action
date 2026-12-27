@@ -33,7 +33,7 @@ export async function postOrUpdateSummaryComment(params: {
       comment_id: existing.id,
       body: taggedBody,
     });
-    core.info(`Updated existing Octopus summary comment (id=${existing.id}).`);
+    core.info(`Updated existing Mergwell summary comment (id=${existing.id}).`);
     return { action: "updated", commentId: existing.id };
   }
 
@@ -43,7 +43,7 @@ export async function postOrUpdateSummaryComment(params: {
     issue_number: prNumber,
     body: taggedBody,
   });
-  core.info(`Created Octopus summary comment (id=${created.data.id}).`);
+  core.info(`Created Mergwell summary comment (id=${created.data.id}).`);
   return { action: "created", commentId: created.data.id };
 }
 
@@ -71,11 +71,11 @@ async function findExistingSummaryComment(
         return { id: comment.id };
       }
       // Backwards-compat: pre-marker comments authored by github-actions[bot]
-      // that contain the Octopus footer. Match the most recent one so older
-      // duplicates do not get reused.
+      // that contain the footer. Match the most recent one so older
+      // duplicates do not get reused. Accept the old and the new footer.
       if (
         comment.user?.login === "github-actions[bot]" &&
-        comment.body.includes("Reviewed by [Octopus]")
+        (comment.body.includes("Reviewed by [Mergwell]") || comment.body.includes("Reviewed by [Octopus]"))
       ) {
         fallback = { id: comment.id };
       }

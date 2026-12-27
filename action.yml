@@ -1,6 +1,6 @@
-name: "Octopus Review"
+name: "Mergwell Code Review"
 description: "AI-powered context-aware code review for pull requests. Zero config for open source."
-author: "Octopus Review"
+author: "Mergwell"
 
 branding:
   icon: "eye"
@@ -8,14 +8,14 @@ branding:
 
 inputs:
   octopus-api-key:
-    description: "Octopus API key (oct_*). Required for private repos. Optional for public repos (free community tier)."
+    description: "Mergwell API key (oct_*). Required for private repos. Optional for public repos (free community tier)."
     required: false
   github-token:
     description: "GitHub token for repo access and posting reviews."
     required: false
     default: ${{ github.token }}
   api-url:
-    description: "Octopus API base URL."
+    description: "Mergwell API base URL."
     required: false
     default: "https://octopus-review.ai"
   force-reindex:

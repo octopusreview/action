@@ -30062,14 +30062,14 @@ function warnReadOnlyToken(eventName) {
     if (alreadyWarned)
         return;
     alreadyWarned = true;
-    core.warning("Octopus could not post its review because the GITHUB_TOKEN is read-only. " +
+    core.warning("Mergwell could not post its review because the GITHUB_TOKEN is read-only. " +
         "GitHub restricts GITHUB_TOKEN to read-only on pull requests from forks when " +
         "using the `pull_request` event, so review comments cannot be created.\n\n" +
         "To enable reviews on fork pull requests, choose one of:\n" +
-        "  1. Switch the workflow trigger to `pull_request_target`. The Octopus action " +
+        "  1. Switch the workflow trigger to `pull_request_target`. The Mergwell action " +
         "only reads the PR diff via the API; it never checks out or runs PR code, so " +
         "this is safe as long as your workflow does not check out and build the fork's head.\n" +
-        "  2. Install the Octopus GitHub App, which posts reviews with its own " +
+        "  2. Install the Mergwell GitHub App, which posts reviews with its own " +
         "installation permissions and is unaffected by fork token restrictions.\n\n" +
         `See ${DOCS_URL} (current event: ${eventName}).`);
 }
@@ -30130,7 +30130,7 @@ async function run() {
         // ── Validate event ────────────────────────────────────────────────────
         const eventName = github.context.eventName;
         if (eventName !== "pull_request" && eventName !== "pull_request_target") {
-            core.info(`Octopus Review only runs on pull_request events. Current event: ${eventName}. Skipping.`);
+            core.info(`Mergwell only runs on pull_request events. Current event: ${eventName}. Skipping.`);
             return;
         }
         const pr = github.context.payload.pull_request;
@@ -30161,7 +30161,7 @@ async function run() {
         const isForkPr = headRepoFullName !== "" && headRepoFullName !== `${owner}/${repo}`;
         if (isForkPr && eventName === "pull_request") {
             core.info("This pull request comes from a fork. GITHUB_TOKEN is read-only for fork PRs " +
-                "on the `pull_request` event, so Octopus may be unable to post its review. " +
+                "on the `pull_request` event, so Mergwell may be unable to post its review. " +
                 "If comments do not appear, see " +
                 "https://octopus-review.ai/docs/github-action#fork-pull-requests");
         }
@@ -30186,7 +30186,7 @@ async function run() {
             return;
         }
         // ── Call Octopus API ──────────────────────────────────────────────────
-        core.info("Sending to Octopus for review...");
+        core.info("Sending to Mergwell for review...");
         const initial = await (0, octopus_client_1.requestReview)(apiUrl, apiKey, {
             owner,
             repo,
@@ -30211,7 +30211,7 @@ async function run() {
                     owner,
                     repo,
                     prNumber,
-                    body: "> 🐙 **Octopus Review** — Repository hasn't been indexed yet.\n>\n" +
+                    body: "> **Mergwell** — Repository hasn't been indexed yet.\n>\n" +
                         "> Indexing in progress... will update this comment with the review when ready.",
                 });
             }
@@ -30233,7 +30233,7 @@ async function run() {
                     owner,
                     repo,
                     prNumber,
-                    body: "> 🐙 **Octopus Review** — Indexing is taking longer than expected.\n>\n" +
+                    body: "> **Mergwell** — Indexing is taking longer than expected.\n>\n" +
                         "> Re-run this workflow (or push a new commit) once indexing finishes to get the review.",
                 }).catch((err) => core.warning(`Failed to update placeholder: ${err instanceof Error ? err.message : String(err)}`));
                 core.setOutput("findings-count", "0");
@@ -30241,18 +30241,18 @@ async function run() {
                 return;
             }
             if (polled.kind === "failed") {
-                core.setFailed(`Octopus review failed: ${polled.error}`);
+                core.setFailed(`Mergwell review failed: ${polled.error}`);
                 await (0, summary_comment_1.postOrUpdateSummaryComment)({
                     octokit,
                     owner,
                     repo,
                     prNumber,
-                    body: `> 🐙 **Octopus Review** — Review failed: ${polled.error}`,
+                    body: `> **Mergwell** — Review failed: ${polled.error}`,
                 }).catch(() => { });
                 return;
             }
             if (polled.kind === "expired") {
-                core.warning("Octopus review job expired before completion.");
+                core.warning("Mergwell review job expired before completion.");
                 return;
             }
             result = polled.result;
@@ -30277,7 +30277,7 @@ async function run() {
                 (0, errors_1.warnReadOnlyToken)(eventName);
             }
             else {
-                core.warning(`Failed to post Octopus summary comment: ${err instanceof Error ? err.message : String(err)}`);
+                core.warning(`Failed to post Mergwell summary comment: ${err instanceof Error ? err.message : String(err)}`);
             }
         });
         if (result.findings.length > 0) {
@@ -30315,16 +30315,16 @@ async function run() {
                     core.setFailed(`Authentication failed: ${error.message}. Check your octopus-api-key secret.`);
                     break;
                 case 402:
-                    core.warning(`Octopus: ${error.message}`);
+                    core.warning(`Mergwell: ${error.message}`);
                     break;
                 case 413:
-                    core.warning(`Octopus: ${error.message}`);
+                    core.warning(`Mergwell: ${error.message}`);
                     break;
                 case 429:
-                    core.warning(`Octopus: ${error.message}`);
+                    core.warning(`Mergwell: ${error.message}`);
                     break;
                 default:
-                    core.setFailed(`Octopus API error (${error.status}): ${error.message}`);
+                    core.setFailed(`Mergwell API error (${error.status}): ${error.message}`);
             }
         }
         else {
@@ -30372,10 +30372,10 @@ function buildSummaryBody(result) {
     }
     lines.push("");
     lines.push("---");
-    lines.push("*Reviewed by [Octopus](https://octopus-review.ai)*");
+    lines.push("*Reviewed by [Mergwell](https://octopus-review.ai)*");
     if (result.community && result.firstCommunityReview) {
         lines.push("");
-        lines.push("*This review ran without an Octopus API key. " +
+        lines.push("*This review ran without a Mergwell API key. " +
             "Add `octopus-api-key` to unlock your team's knowledge base, custom rules, and full review history. " +
             "[Learn more](https://octopus-review.ai/docs/github-action)*");
     }
@@ -30562,8 +30562,8 @@ async function postReview(params) {
     const comments = buildInlineComments(params.findings, diffLines);
     // The full summary lives in a separate find-or-update issue comment so it
     // doesn't accumulate across commits. The review body here is a short pointer.
-    const reviewBody = `🐙 **Octopus** posted ${params.findings.length} inline finding${params.findings.length === 1 ? "" : "s"}. ` +
-        `See the pinned Octopus summary comment for the full review.`;
+    const reviewBody = `**Mergwell** posted ${params.findings.length} inline finding${params.findings.length === 1 ? "" : "s"}. ` +
+        `See the pinned Mergwell summary comment for the full review.`;
     // Post the review — retry without offending comments on 422
     let commentsToPost = comments;
     for (let attempt = 0; attempt < 3; attempt++) {
@@ -30664,7 +30664,7 @@ async function postOrUpdateSummaryComment(params) {
             comment_id: existing.id,
             body: taggedBody,
         });
-        core.info(`Updated existing Octopus summary comment (id=${existing.id}).`);
+        core.info(`Updated existing Mergwell summary comment (id=${existing.id}).`);
         return { action: "updated", commentId: existing.id };
     }
     const created = await octokit.rest.issues.createComment({
@@ -30673,7 +30673,7 @@ async function postOrUpdateSummaryComment(params) {
         issue_number: prNumber,
         body: taggedBody,
     });
-    core.info(`Created Octopus summary comment (id=${created.data.id}).`);
+    core.info(`Created Mergwell summary comment (id=${created.data.id}).`);
     return { action: "created", commentId: created.data.id };
 }
 async function findExistingSummaryComment(octokit, owner, repo, prNumber) {
@@ -30694,10 +30694,10 @@ async function findExistingSummaryComment(octokit, owner, repo, prNumber) {
                 return { id: comment.id };
             }
             // Backwards-compat: pre-marker comments authored by github-actions[bot]
-            // that contain the Octopus footer. Match the most recent one so older
-            // duplicates do not get reused.
+            // that contain the footer. Match the most recent one so older
+            // duplicates do not get reused. Accept the old and the new footer.
             if (comment.user?.login === "github-actions[bot]" &&
-                comment.body.includes("Reviewed by [Octopus]")) {
+                (comment.body.includes("Reviewed by [Mergwell]") || comment.body.includes("Reviewed by [Octopus]"))) {
                 fallback = { id: comment.id };
             }
         }
