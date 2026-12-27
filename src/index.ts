@@ -16,7 +16,7 @@ async function run(): Promise<void> {
     const eventName = github.context.eventName;
     if (eventName !== "pull_request" && eventName !== "pull_request_target") {
       core.info(
-        `Octopus Review only runs on pull_request events. Current event: ${eventName}. Skipping.`,
+        `Mergwell only runs on pull_request events. Current event: ${eventName}. Skipping.`,
       );
       return;
     }
@@ -58,7 +58,7 @@ async function run(): Promise<void> {
     if (isForkPr && eventName === "pull_request") {
       core.info(
         "This pull request comes from a fork. GITHUB_TOKEN is read-only for fork PRs " +
-          "on the `pull_request` event, so Octopus may be unable to post its review. " +
+          "on the `pull_request` event, so Mergwell may be unable to post its review. " +
           "If comments do not appear, see " +
           "https://octopus-review.ai/docs/github-action#fork-pull-requests",
       );
@@ -93,7 +93,7 @@ async function run(): Promise<void> {
 
     // ── Call Octopus API ──────────────────────────────────────────────────
 
-    core.info("Sending to Octopus for review...");
+    core.info("Sending to Mergwell for review...");
     const initial = await requestReview(apiUrl, apiKey, {
       owner,
       repo,
@@ -124,7 +124,7 @@ async function run(): Promise<void> {
           repo,
           prNumber,
           body:
-            "> 🐙 **Octopus Review** — Repository hasn't been indexed yet.\n>\n" +
+            "> **Mergwell** — Repository hasn't been indexed yet.\n>\n" +
             "> Indexing in progress... will update this comment with the review when ready.",
         });
       } catch (err) {
@@ -151,7 +151,7 @@ async function run(): Promise<void> {
           repo,
           prNumber,
           body:
-            "> 🐙 **Octopus Review** — Indexing is taking longer than expected.\n>\n" +
+            "> **Mergwell** — Indexing is taking longer than expected.\n>\n" +
             "> Re-run this workflow (or push a new commit) once indexing finishes to get the review.",
         }).catch((err) =>
           core.warning(`Failed to update placeholder: ${err instanceof Error ? err.message : String(err)}`),
@@ -162,19 +162,19 @@ async function run(): Promise<void> {
       }
 
       if (polled.kind === "failed") {
-        core.setFailed(`Octopus review failed: ${polled.error}`);
+        core.setFailed(`Mergwell review failed: ${polled.error}`);
         await postOrUpdateSummaryComment({
           octokit,
           owner,
           repo,
           prNumber,
-          body: `> 🐙 **Octopus Review** — Review failed: ${polled.error}`,
+          body: `> **Mergwell** — Review failed: ${polled.error}`,
         }).catch(() => {});
         return;
       }
 
       if (polled.kind === "expired") {
-        core.warning("Octopus review job expired before completion.");
+        core.warning("Mergwell review job expired before completion.");
         return;
       }
 
@@ -208,7 +208,7 @@ async function run(): Promise<void> {
         warnReadOnlyToken(eventName);
       } else {
         core.warning(
-          `Failed to post Octopus summary comment: ${err instanceof Error ? err.message : String(err)}`,
+          `Failed to post Mergwell summary comment: ${err instanceof Error ? err.message : String(err)}`,
         );
       }
     });
@@ -251,16 +251,16 @@ async function run(): Promise<void> {
           );
           break;
         case 402:
-          core.warning(`Octopus: ${error.message}`);
+          core.warning(`Mergwell: ${error.message}`);
           break;
         case 413:
-          core.warning(`Octopus: ${error.message}`);
+          core.warning(`Mergwell: ${error.message}`);
           break;
         case 429:
-          core.warning(`Octopus: ${error.message}`);
+          core.warning(`Mergwell: ${error.message}`);
           break;
         default:
-          core.setFailed(`Octopus API error (${error.status}): ${error.message}`);
+          core.setFailed(`Mergwell API error (${error.status}): ${error.message}`);
       }
     } else {
       core.setFailed(`Unexpected error: ${error instanceof Error ? error.message : String(error)}`);
@@ -326,12 +326,12 @@ function buildSummaryBody(result: ReviewResponseCompleted): string {
 
   lines.push("");
   lines.push("---");
-  lines.push("*Reviewed by [Octopus](https://octopus-review.ai)*");
+  lines.push("*Reviewed by [Mergwell](https://octopus-review.ai)*");
 
   if (result.community && result.firstCommunityReview) {
     lines.push("");
     lines.push(
-      "*This review ran without an Octopus API key. " +
+      "*This review ran without a Mergwell API key. " +
         "Add `octopus-api-key` to unlock your team's knowledge base, custom rules, and full review history. " +
         "[Learn more](https://octopus-review.ai/docs/github-action)*",
     );

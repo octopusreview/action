@@ -101,8 +101,8 @@ export async function postReview(params: {
   // The full summary lives in a separate find-or-update issue comment so it
   // doesn't accumulate across commits. The review body here is a short pointer.
   const reviewBody =
-    `🐙 **Octopus** posted ${params.findings.length} inline finding${params.findings.length === 1 ? "" : "s"}. ` +
-    `See the pinned Octopus summary comment for the full review.`;
+    `**Mergwell** posted ${params.findings.length} inline finding${params.findings.length === 1 ? "" : "s"}. ` +
+    `See the pinned Mergwell summary comment for the full review.`;
 
   // Post the review — retry without offending comments on 422
   let commentsToPost = comments;
